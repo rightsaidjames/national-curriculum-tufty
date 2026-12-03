@@ -1,0 +1,9 @@
+# Downloaded release files (tools/build_data.py fetches these)
+.cache/
+
+# macOS / Python
+.DS_Store
+._*
+*.textClipping
+__pycache__/
+*.pyc
