@@ -105,8 +105,9 @@ python3 tests/sim.py
 
 ## Licence
 
-Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The data is from national-curriculum-dataset release `natcurric-2028/v0.1.0`.
+The app's code and the build tools are licensed under the [MIT License](LICENSE). The bundled data and font are licensed separately:
 
-The bundled font is a modified version of Lexend and Noto Sans, under the SIL Open Font License 1.1 (`app/national_curriculum/fonts/OFL.txt`).
+- **Data** (`app/national_curriculum/data/`): contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The data is from national-curriculum-dataset release `natcurric-2028/v0.1.0`.
+- **Font** (`app/national_curriculum/fonts/`): a modified version of Lexend and Noto Sans, under the SIL Open Font License 1.1 (`app/national_curriculum/fonts/OFL.txt`).
 
 This is the draft curriculum. The finalised statutory curriculum will be published by the Department for Education. Although this repository's author works for Oak National Academy, this project isn't endorsed by Oak National Academy or the Department for Education. 
