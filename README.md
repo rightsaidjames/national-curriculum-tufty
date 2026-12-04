@@ -17,13 +17,13 @@ Subjects (17)
     └── About the subject (rationale, technological tools and data sets)
 ```
 
-A statement page shows the full statement ("Pupils should be taught to…") and its sub-statements. It also shows French, Spanish and German graphemes and translations for languages, guidance on selecting content (history), non-statutory guidance, and examples. Non-statutory and higher-tier content is labelled in text, not just by colour.
+A statement page shows the full statement ("Pupils should be taught to…") and its sub-statements. It also shows French, Spanish and German graphemes and translations for languages, guidance on selecting content (history), non-statutory guidance, and examples. Non-statutory and higher-tier content is labelled.
 
 ## Controls
 
 | Button | Action |
 | :--- | :--- |
-| `UP` / `DOWN` | Move through a list or scroll a page. Hold to repeat. A tall row scrolls before the selection moves on. |
+| `UP` / `DOWN` | Move through a list or scroll a page. Hold to repeat. |
 | `B` | Open |
 | `A` | Back |
 | `C` | Page down |
@@ -38,14 +38,14 @@ A statement page shows the full statement ("Pupils should be taught to…") and 
    tools/install.sh
    ```
 
-   This copies `app/national_curriculum/`, including about 1.4 MB of data, to `apps/national_curriculum/` on the drive. If your drive isn't at `/Volumes/TUFTY`, pass its path, for example `tools/install.sh /Volumes/Tufty2350`.
+   This copies `app/national_curriculum/`, including about 1.4 MB of data, to `apps/national_curriculum/` on the drive. If your drive isn't at `/Volumes/TUFTY`, pass its path, for example `tools/install.sh /Volumes/Tufty2350`, or change the path in the install script.
 3. Eject the drive and open **National Curriculum** from the menu.
 
 The app brings its own font, `fonts/curriculum-sans.af`: Lexend plus the IPA phoneme symbols, Greek letters and maths signs the curriculum uses (see [The font](#the-font)). If that's missing it uses `assets/fonts/lexend.af`, then the built-in bitmap font.
 
 ## Updating the data
 
-When the dataset publishes a new release, rebuild the bundled data and the font, then reinstall:
+When the National Curriculum dataset publishes a new release, rebuild the bundled data and the font, then reinstall:
 
 ```bash
 python3 tools/build_data.py --release natcurric-2028/v0.2.0
@@ -109,4 +109,4 @@ Contains public sector information licensed under the [Open Government Licence v
 
 The bundled font is a modified version of Lexend and Noto Sans, under the SIL Open Font License 1.1 (`app/national_curriculum/fonts/OFL.txt`).
 
-This is the draft curriculum. The statutory curriculum is the one the Department for Education publishes. This project isn't made or endorsed by Oak National Academy or the Department for Education.
+This is the draft curriculum. The finalised statutory curriculum will be published by the Department for Education. Although this repository's author works for Oak National Academy, this project isn't endorsed by Oak National Academy or the Department for Education. 
