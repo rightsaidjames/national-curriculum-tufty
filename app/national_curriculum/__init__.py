@@ -55,7 +55,10 @@ ITEM_SUB_PT = 11
 
 
 def _load_font():
-    for path in ("/system/assets/fonts/lexend.af", "/assets/fonts/lexend.af"):
+    # The app's own font (Lexend plus IPA and maths glyphs, built by tools/build_font.py),
+    # then a system Lexend, then the built-in bitmap font
+    for path in (APP_DIR + "/fonts/curriculum-sans.af", "fonts/curriculum-sans.af",
+                 "/system/assets/fonts/lexend.af", "/assets/fonts/lexend.af"):
         try:
             return font.load(path), True
         except Exception:
@@ -74,21 +77,32 @@ def fsize(pt):
 
 # Characters the font can't draw -> plain fallbacks (from data/index.json)
 GLYPH_MAP = {}
+# Letter + combining mark sequences -> the font's single glyph for them
+COMPOSE = []
 
 
-def _build_glyph_map(glyphs):
+def _drawable(ch):
+    try:
+        w, _ = screen.measure_text(ch, font_size=fsize(13))
+        return w > 0
+    except Exception:
+        return False
+
+
+def _build_glyph_map(glyphs, compose):
+    for seq, glyph in compose.items():
+        if _drawable(glyph):
+            COMPOSE.append((seq, glyph))
     for ch, fallback in glyphs.items():
-        try:
-            w, _ = screen.measure_text(ch, font_size=fsize(13))
-            missing = w <= 0
-        except Exception:
-            missing = True
-        if missing:
+        if not _drawable(ch):
             GLYPH_MAP[ch] = fallback
 
 
 def fix(text):
     """Swap undrawable characters for fallbacks, and escape '[' (text() markup)."""
+    for seq, glyph in COMPOSE:
+        if seq in text:
+            text = text.replace(seq, glyph)
     if GLYPH_MAP:
         for ch, fb in GLYPH_MAP.items():
             if ch in text:
@@ -299,7 +313,7 @@ class App:
         self.held_since = None
         self.last_repeat = 0
         if index:
-            _build_glyph_map(index.get("glyphs") or {})
+            _build_glyph_map(index.get("glyphs") or {}, index.get("compose") or {})
             self.browser = nc_pages.Browser(index)
             self.stack.append(PageView(self.browser.home()))
 

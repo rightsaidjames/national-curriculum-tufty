@@ -13,6 +13,7 @@ import builtins
 import importlib.util
 import os
 import sys
+import unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 APP = os.path.join(ROOT, "app", "national_curriculum")
@@ -94,6 +95,8 @@ class Screen:
         _check_markup(text)
         for ch in self.missing:
             assert ch not in text, "undrawable character %r reached the screen" % ch
+        for ch in text:
+            assert not unicodedata.combining(ch), "uncomposed combining mark in %r" % text[:60]
         self.drawn.append(text.replace("[[", "["))
 
 

@@ -41,22 +41,42 @@ A statement page shows the full statement ("Pupils should be taught to…") and 
    This copies `app/national_curriculum/`, including about 1.4 MB of data, to `apps/national_curriculum/` on the drive. If your drive isn't at `/Volumes/TUFTY`, pass its path, for example `tools/install.sh /Volumes/Tufty2350`.
 3. Eject the drive and open **National Curriculum** from the menu.
 
-The app uses Lexend from `assets/fonts/lexend.af` on the drive if it's there. Otherwise it falls back to the built-in Absolute bitmap font.
+The app brings its own font, `fonts/curriculum-sans.af`: Lexend plus the IPA phoneme symbols, Greek letters and maths signs the curriculum uses (see [The font](#the-font)). If that's missing it uses `assets/fonts/lexend.af`, then the built-in bitmap font.
 
 ## Updating the data
 
-When the dataset publishes a new release, rebuild the bundled data and reinstall:
+When the dataset publishes a new release, rebuild the bundled data and the font, then reinstall:
 
 ```bash
 python3 tools/build_data.py --release natcurric-2028/v0.2.0
 ```
 
+```bash
+uv run --no-project -p 3.12 --with fonttools --with badgeware-fonts==1.0.0 python3 tools/build_font.py
+```
+
 The script downloads the release's SQLite file into `.cache/` (git-ignored), checks it against the release's published SHA-256 checksum, and writes `app/national_curriculum/data/`. That folder holds `index.json` plus one JSON file per subject, from about 9 KB (drama) to 300 KB (English). The app loads only the subject you open, and frees it when you go back to the subject list.
+
+## The font
+
+`tools/build_font.py` builds `app/national_curriculum/fonts/curriculum-sans.af`:
+
+1. Lexend supplies most glyphs. Noto Sans supplies the ones Lexend lacks (mostly IPA, such as `ɪ ʊ ʏ ɛ ʃ`), scaled to Lexend's cap height. Both come from google/fonts at a pinned commit and are checked against SHA-256 digests.
+2. Badgeware draws each glyph at the pen position, with no mark positioning, so a combining mark would land beside its letter. `build_data.py` lists every letter and mark sequence in the data (`aɪ̯`, `ɛ̃`, `p͡f` and so on) under `compose` in `data/index.json`, each with a private-use code point. The font draws each sequence as one glyph there, and the app swaps the sequence for that glyph at draw time. The data itself isn't changed.
+3. Pimoroni's [badgeware-fonts](https://github.com/pimoroni/badgeware-fonts) packs the merged font into `.af`, with the settings it uses for its own Lexend (`cap = 81`, `quality = 20`, the `latin` set) plus the extra characters.
+
+Rebuild it after `build_data.py` (needs [uv](https://docs.astral.sh/uv/)):
+
+```bash
+uv run --no-project -p 3.12 --with fonttools --with badgeware-fonts==1.0.0 python3 tools/build_font.py
+```
+
+The unit tests fail if the font is missing a character the data uses.
 
 ## How the data is shown
 
 - **The curriculum's words are unchanged.** Only notation the badge can't draw is rewritten for display: LaTeX maths becomes plain text (`$$2\frac{1}{4} \div \frac{3}{8}$$` → `2 1/4 ÷ 3/8`, `\sqrt{3}` → `√3`, column vectors → `(3, 5)`). Unicode mathematical italics (𝑥) become plain letters. Everything else, including curly quotes and dashes, is kept as written.
-- **Characters the font might lack.** Accents, IPA phoneme symbols and maths signs are kept. At start-up the app checks which of them the font can draw, and swaps any it can't for a fallback (`≤` → `<=`, `√` → `sqrt`, `é` → `e`). `data/index.json` lists every non-ASCII character in the data with its fallback.
+- **Characters the font might lack.** Accents, IPA phoneme symbols and maths signs are kept. At start-up the app checks which of them the font can draw, and swaps any it can't for a fallback (`≤` → `<=`, `√` → `sqrt`, `é` → `e`). `data/index.json` lists every non-ASCII character in the data with its fallback. With the bundled font, nothing needs a fallback.
 - **Statements** are composed the same way as the interface's `composeStatement()`: the strand's stem (default "Pupils should be taught") plus the descriptors' connectors (`to`, `how to`, `about`).
 - **Order.** Key stages and years follow age order. The dataset doesn't record the authored order of strands, sub-strands or content descriptors (its files are sorted by IRI), so they're listed alphabetically. Aims, practices, guidance and examples keep their source positions.
 
@@ -77,12 +97,16 @@ python3 tests/sim.py
 | `app/national_curriculum/__init__.py` | UI: page layout, scrolling lists and text, navigation, font checks |
 | `app/national_curriculum/nc_pages.py` | Pure page building from the subject data (runs on MicroPython and CPython) |
 | `app/national_curriculum/data/` | Bundled data built from the dataset release |
+| `app/national_curriculum/fonts/` | Bundled font and its licence (SIL OFL 1.1) |
 | `tools/build_data.py` | Downloads and verifies a release, then builds `data/` |
+| `tools/build_font.py` | Builds the bundled font from Lexend and Noto Sans |
 | `tools/install.sh` | Copies the app to the Tufty |
 | `tests/` | Unit tests and the headless simulator |
 
 ## Licence
 
 Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The data is from national-curriculum-dataset release `natcurric-2028/v0.1.0`.
+
+The bundled font is a modified version of Lexend and Noto Sans, under the SIL Open Font License 1.1 (`app/national_curriculum/fonts/OFL.txt`).
 
 This is the draft curriculum. The statutory curriculum is the one the Department for Education publishes. This project isn't made or endorsed by Oak National Academy or the Department for Education.

@@ -37,7 +37,7 @@ GLYPH_FALLBACKS = {
     "π": "pi", "θ": "theta", "λ": "lambda", "β": "beta", "α": "alpha",
     "œ": "oe", "Œ": "OE", "ā": "a", "²": "^2", "³": "^3", "¹": "^1",
     "×": "x", "÷": "/", "°": " degrees", "½": "1/2", "¼": "1/4", "¾": "3/4",
-    "→": "->", "ß": "ss",
+    "→": "->", "ß": "ss", "⅓": "1/3", "⁄": "/",
     "‘": "'", "’": "'", "‚": "'", "‛": "'", "′": "'",
     "“": '"', "”": '"', "„": '"', "″": '"',
     "‐": "-", "‑": "-", "‒": "-", "–": "-", "—": "-", "−": "-", "…": "...",
@@ -253,6 +253,7 @@ def build(db_path, release):
              "title": display(q("select name from curriculum")[0]["name"]),
              "attribution": ATTRIBUTION, "subjects": [], "glyphs": {}}
     used_chars = set()
+    sequences = set()
 
     for s in q("select s.*, sg.name as group_name from subject s join subject_group sg on sg.id=s.subject_group_id order by s.name"):
         slug = slug_of(s["uri"], "subject-")
@@ -386,6 +387,7 @@ def build(db_path, release):
         with open(path, "w", encoding="utf-8") as f:
             f.write(blob)
         used_chars.update(ch for ch in blob if ord(ch) > 0x7E)
+        sequences.update(m.group(0) for m in COMBINING_SEQ.finditer(blob))
         index["subjects"].append({"slug": slug, "title": out["title"], "group": out["group"],
                                   "key_stages": sorted(set(n for k in out["key_stages"] for n in k["nums"]), key=int),
                                   "bytes": len(blob.encode("utf-8"))})
@@ -393,6 +395,9 @@ def build(db_path, release):
             out["title"], len(blob.encode("utf-8")), len(out["groups"]), len(out["descriptors"])))
 
     index["glyphs"] = {ch: GLYPH_FALLBACKS.get(ch, _ascii_fallback(ch)) for ch in sorted(used_chars)}
+    # Letter + combining mark sequences, each given a private-use code point that
+    # tools/build_font.py draws as one glyph (Badgeware has no mark positioning)
+    index["compose"] = {seq: chr(0xE000 + n) for n, seq in enumerate(sorted(sequences))}
     with open(os.path.join(OUT, "index.json"), "w", encoding="utf-8") as f:
         json.dump(index, f, ensure_ascii=False, indent=1)
     if UNHANDLED:
@@ -400,7 +405,13 @@ def build(db_path, release):
     print("Wrote %d subjects to %s" % (len(index["subjects"]), os.path.relpath(OUT, ROOT)))
 
 
+# A letter, then combining marks; a double mark (U+035C-U+0362, e.g. the tie in p͡f) takes the next letter too
+COMBINING_SEQ = re.compile("[^\u0300-\u036f][\u0300-\u036f]*(?:[\u035c-\u0362][^\u0300-\u036f]|[\u0300-\u035b\u0363-\u036f])")
+
+
 def _ascii_fallback(ch):
+    if unicodedata.combining(ch):
+        return ""   # drop a mark the font can't draw rather than show "?"
     base = unicodedata.normalize("NFKD", ch).encode("ascii", "ignore").decode()
     return base or "?"
 

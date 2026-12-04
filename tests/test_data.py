@@ -3,6 +3,8 @@
 import json
 import os
 import re
+import struct
+import unicodedata
 import sys
 import unittest
 
@@ -85,6 +87,26 @@ class TestMicroPythonSubset(unittest.TestCase):
                     src = "\n".join(line.split("#", 1)[0] for line in f)
                 for pat in self.BANNED:
                     self.assertIsNone(re.search(pat, src), "%s uses %s" % (name, pat))
+
+
+class TestFont(unittest.TestCase):
+    """The bundled .af font covers the data (rebuild with tools/build_font.py if not)."""
+
+    def codepoints(self):
+        with open(os.path.join(APP, "fonts", "curriculum-sans.af"), "rb") as f:
+            data = f.read()
+        self.assertEqual(data[:4], b"af!?")
+        flags, count = struct.unpack_from(">HH", data, 4)
+        at = 4 + (12 if flags & 0b100 else 8) + (2 if flags & 0b10 else 0)
+        size = 12 if flags & 0b10 else 8
+        return set(struct.unpack_from(">H", data, at + i * size)[0] for i in range(count))
+
+    def test_font_covers_data(self):
+        have = self.codepoints()
+        index = P.load_json(os.path.join(APP, "data", "index.json"))
+        need = set(range(0x20, 0x7F)) | set(ord(c) for c in index["glyphs"] if not unicodedata.combining(c))
+        need |= set(ord(c) for c in index["compose"].values())
+        self.assertEqual(sorted("U+%04X" % c for c in need - have), [])
 
 
 if __name__ == "__main__":
