@@ -7,3 +7,6 @@
 *.textClipping
 __pycache__/
 *.pyc
+
+# Curriculum data - build it with: python3 tools/build_data.py
+app/national_curriculum/data/

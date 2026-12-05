@@ -1,17 +1,18 @@
 #!/bin/sh
-# Copy the app (with its bundled data) onto a Tufty 2350 in disk mode.
+# Copy the app (with the data built by tools/build_data.py) onto a Tufty 2350 in disk mode.
 # Usage: tools/install.sh [/Volumes/TUFTY]
 set -e
 VOL="${1:-/Volumes/TUFTY}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DEST="$VOL/apps/national_curriculum"
 
-if [ ! -d "$VOL/apps" ]; then
-  echo "Can't find $VOL/apps. Tap RESET twice to put the Tufty in disk mode, or pass the drive path." >&2
+if [ ! -f "$ROOT/app/national_curriculum/data/index.json" ]; then
+  echo "No curriculum data in app/national_curriculum/data/. The data isn't included in the repository," >&2
+  echo "so build it first: python3 tools/build_data.py" >&2
   exit 1
 fi
-if [ ! -f "$ROOT/app/national_curriculum/data/index.json" ]; then
-  echo "No bundled data - run: python3 tools/build_data.py" >&2
+if [ ! -d "$VOL/apps" ]; then
+  echo "Can't find $VOL/apps. Tap RESET twice to put the Tufty in disk mode, or pass the drive path." >&2
   exit 1
 fi
 

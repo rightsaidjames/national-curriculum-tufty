@@ -1,6 +1,6 @@
 # National Curriculum browser for Tufty 2350
 
-A [Badgeware](https://badgewa.re) app for the Pimoroni Tufty 2350 that lets you browse the **draft national curriculum in England (2028)** offline. The data comes from Oak National Academy's [national-curriculum-dataset](https://github.com/oaknational/national-curriculum-dataset) (release [`natcurric-2028/v0.1.0`](https://github.com/oaknational/national-curriculum-dataset/releases/tag/natcurric-2028/v0.1.0)) and is bundled with the app, so it needs no WiFi or API key.
+A [Badgeware](https://badgewa.re) app for the Pimoroni Tufty 2350 that lets you browse the **draft national curriculum in England (2028)** offline. The data comes from Oak National Academy's [national-curriculum-dataset](https://github.com/oaknational/national-curriculum-dataset) (release [`natcurric-2028/v0.1.0`](https://github.com/oaknational/national-curriculum-dataset/releases/tag/natcurric-2028/v0.1.0)). The national curriculum data is built once on your machine then and then copied to the badge along with the app, so the badge needs no WiFi or API key. The data isn't included with this repository, but a fetch-and-build script is provided.
 
 The views follow the [national-curriculum-interface](https://github.com/oaknational/national-curriculum-interface): browse a subject by key stage or by strand, read each statement with its non-statutory guidance and examples, and look up aims, subject practices and glossary terms.
 
@@ -31,21 +31,28 @@ A statement page shows the full statement ("Pupils should be taught to…") and 
 
 ## Install
 
-1. Tap RESET twice to put the Tufty in disk mode.
-2. Run:
+1. Fetch and build the draft national curriculum data (needs Python 3 and an internet connection):
+
+   ```bash
+   python3 tools/build_data.py
+   ```
+
+   This downloads release `natcurric-2028/v0.1.0`, checks it and writes `app/national_curriculum/data/` (see [Updating the data](#updating-the-data)). The folder is git-ignored. The install script won't run without it.
+2. Tap RESET twice to put the Tufty in disk mode.
+3. Run:
 
    ```bash
    tools/install.sh
    ```
 
    This copies `app/national_curriculum/`, including about 1.4 MB of data, to `apps/national_curriculum/` on the drive. If your drive isn't at `/Volumes/TUFTY`, pass its path, for example `tools/install.sh /Volumes/Tufty2350`, or change the path in the install script.
-3. Eject the drive and open **National Curriculum** from the menu.
+4. Eject the drive and open **National Curriculum** from the home screen.
 
-The app brings its own font, `fonts/curriculum-sans.af`: Lexend plus the IPA phoneme symbols, Greek letters and maths signs the curriculum uses (see [The font](#the-font)). If that's missing it uses `assets/fonts/lexend.af`, then the built-in bitmap font.
+The app brings its own font, `fonts/curriculum-sans.af`, which consists of Lexend plus the IPA phoneme symbols, Greek letters and maths signs that the curriculum uses (see [The font](#the-font)). If that's missing, it uses `assets/fonts/lexend.af`, then the built-in bitmap font.
 
 ## Updating the data
 
-When the National Curriculum dataset publishes a new release, rebuild the bundled data and the font, then reinstall:
+When the National Curriculum dataset publishes a new release, rebuild the data and the font, then reinstall:
 
 ```bash
 python3 tools/build_data.py --release natcurric-2028/v0.2.0
@@ -82,6 +89,8 @@ The unit tests fail if the font is missing a character the data uses.
 
 ## Development
 
+Both test suites read `app/national_curriculum/data/`, so run `python3 tools/build_data.py` first.
+
 ```bash
 python3 -m unittest discover -s tests
 ```
@@ -90,13 +99,13 @@ python3 -m unittest discover -s tests
 python3 tests/sim.py
 ```
 
-`tests/sim.py` stubs Badgeware's globals and loads the real app with the bundled data. It then opens every reachable page through the UI (about 6,200) using scripted button presses, and scrolls each one to the end and back. It checks for crashes, unescaped text markup, scroll bounds, and characters the font can't draw. It pretends the font lacks two characters to test the fallbacks. Use `--quick` to crawl one subject.
+`tests/sim.py` stubs Badgeware's globals and loads the real app with the built data. It then opens every reachable page through the UI (about 6,200) using scripted button presses, and scrolls each one to the end and back. It checks for crashes, unescaped text markup, scroll bounds, and characters the font can't draw. It pretends the font lacks two characters to test the fallbacks. Use `--quick` to crawl one subject.
 
 | File | Purpose |
 | :--- | :--- |
 | `app/national_curriculum/__init__.py` | UI: page layout, scrolling lists and text, navigation, font checks |
 | `app/national_curriculum/nc_pages.py` | Pure page building from the subject data (runs on MicroPython and CPython) |
-| `app/national_curriculum/data/` | Bundled data built from the dataset release |
+| `app/national_curriculum/data/` | Data built from the dataset release by `tools/build_data.py` (git-ignored) |
 | `app/national_curriculum/fonts/` | Bundled font and its licence (SIL OFL 1.1) |
 | `tools/build_data.py` | Downloads and verifies a release, then builds `data/` |
 | `tools/build_font.py` | Builds the bundled font from Lexend and Noto Sans |
@@ -105,9 +114,9 @@ python3 tests/sim.py
 
 ## Licence
 
-The app's code and the build tools are licensed under the [MIT License](LICENSE). The bundled data and font are licensed separately:
+The app's code and the build tools are licensed under the [MIT License](LICENSE). The data and the bundled font are licensed separately:
 
-- **Data** (`app/national_curriculum/data/`): contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). The data is from national-curriculum-dataset release `natcurric-2028/v0.1.0`.
+- **Data** (`app/national_curriculum/data/`): contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). `tools/build_data.py` builds it from national-curriculum-dataset release `natcurric-2028/v0.1.0` by default.
 - **Font** (`app/national_curriculum/fonts/`): a modified version of Lexend and Noto Sans, under the SIL Open Font License 1.1 (`app/national_curriculum/fonts/OFL.txt`).
 
 This is the draft curriculum. The finalised statutory curriculum will be published by the Department for Education. Although this repository's author works for Oak National Academy, this project isn't endorsed by Oak National Academy or the Department for Education. 
