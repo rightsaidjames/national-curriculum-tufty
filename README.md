@@ -1,6 +1,6 @@
 # National Curriculum browser for Tufty 2350
 
-A [Badgeware](https://badgewa.re) app for the Pimoroni Tufty 2350 that lets you browse the **draft national curriculum in England (2028)** offline. The data comes from Oak National Academy's [national-curriculum-dataset](https://github.com/oaknational/national-curriculum-dataset) (release [`natcurric-2028/v0.1.0`](https://github.com/oaknational/national-curriculum-dataset/releases/tag/natcurric-2028/v0.1.0)). The national curriculum data is built once on your machine then and then copied to the badge along with the app, so the badge needs no WiFi or API key. The data isn't included with this repository, but a fetch-and-build script is provided.
+A [Badgeware](https://badgewa.re) app for the Pimoroni Tufty 2350 that lets you browse the **draft national curriculum in England (2028)** offline. The data comes from Oak National Academy's [national-curriculum-dataset](https://github.com/oaknational/national-curriculum-dataset) (release [`natcurric-2028/v0.1.0`](https://github.com/oaknational/national-curriculum-dataset/releases/tag/natcurric-2028/v0.1.0)), published on behalf of the [Department for Education](https://www.gov.uk/government/organisations/department-for-education). The national curriculum data is built once on your machine, then copied to the badge along with the app, so the app doesn't need any internet connection to function. The data isn't included with this repository, but a fetch-and-build script is provided.
 
 The views follow the [national-curriculum-interface](https://github.com/oaknational/national-curriculum-interface): browse a subject by key stage or by strand, read each statement with its non-statutory guidance and examples, and look up aims, subject practices and glossary terms.
 
@@ -52,7 +52,7 @@ The app brings its own font, `fonts/curriculum-sans.af`, which consists of Lexen
 
 ## Updating the data
 
-When the National Curriculum dataset publishes a new release, rebuild the data and the font, then reinstall:
+When the National Curriculum dataset publishes a new release, rebuild the data and the font, then reinstall the app.
 
 ```bash
 python3 tools/build_data.py --release natcurric-2028/v0.2.0
@@ -62,7 +62,11 @@ python3 tools/build_data.py --release natcurric-2028/v0.2.0
 uv run --no-project -p 3.12 --with fonttools --with badgeware-fonts==1.0.0 python3 tools/build_font.py
 ```
 
-The script downloads the release's SQLite file into `.cache/` (git-ignored), checks it against the release's published SHA-256 checksum, and writes `app/national_curriculum/data/`. That folder holds `index.json` plus one JSON file per subject, from about 9 KB (drama) to 300 KB (English). The app loads only the subject you open, and frees it when you go back to the subject list.
+ ```bash
+   tools/install.sh
+```
+
+The first script downloads the release's SQLite file into `.cache/` (git-ignored), checks it against the release's published SHA-256 checksum, and writes `app/national_curriculum/data/`. That folder holds `index.json` plus one JSON file per subject, from about 9 KB (drama) to 300 KB (English).
 
 ## The font
 
@@ -83,7 +87,7 @@ The unit tests fail if the font is missing a character the data uses.
 ## How the data is shown
 
 - **The curriculum's words are unchanged.** Only notation the badge can't draw is rewritten for display: LaTeX maths becomes plain text (`$$2\frac{1}{4} \div \frac{3}{8}$$` → `2 1/4 ÷ 3/8`, `\sqrt{3}` → `√3`, column vectors → `(3, 5)`). Unicode mathematical italics (𝑥) become plain letters. Everything else, including curly quotes and dashes, is kept as written.
-- **Characters the font might lack.** Accents, IPA phoneme symbols and maths signs are kept. At start-up the app checks which of them the font can draw, and swaps any it can't for a fallback (`≤` → `<=`, `√` → `sqrt`, `é` → `e`). `data/index.json` lists every non-ASCII character in the data with its fallback. With the bundled font, nothing needs a fallback.
+- **Characters the font might lack are swapped.** Accents, IPA phoneme symbols and maths signs are kept. At start-up the app checks which of them the font can draw, and swaps any it can't for a fallback (`≤` → `<=`, `√` → `sqrt`, `é` → `e`). `data/index.json` lists every non-ASCII character in the data with its fallback. With the bundled font, nothing needs a fallback.
 - **Statements** are composed the same way as the interface's `composeStatement()`: the strand's stem (default "Pupils should be taught") plus the descriptors' connectors (`to`, `how to`, `about`).
 - **Order.** Key stages and years follow age order. The dataset doesn't record the authored order of strands, sub-strands or content descriptors (its files are sorted by IRI), so they're listed alphabetically. Aims, practices, guidance and examples keep their source positions.
 
